@@ -1,0 +1,15 @@
+.gradle/
+.idea/
+.tmp/
+build/
+app/build/
+
+local.properties
+*.log
+*.idsig
+*.apk
+
+caches/
+daemon/
+native/
+notifications/
