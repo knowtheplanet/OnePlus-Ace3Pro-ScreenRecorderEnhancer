@@ -29,10 +29,15 @@ public class MainHook implements IXposedHookLoadPackage {
     private static final String TAG = "[HookXitong]";
     private static final String MODULE_PACKAGE = "io.github.nanguage.audiocaptureunlock";
     private static final String TARGET_PACKAGE = "com.oplus.screenrecorder";
+    private static final String BITRATE_MODE_KEY = "hookxitong_record_bitrate_mode";
 
     private static final int TARGET_RESOLUTION_LEVEL = 3;
     private static final int[] BITRATE_MBPS_OPTIONS = {16, 20, 24, 30, 50};
-    private static final int DEFAULT_BITRATE_INDEX = 1;
+    private static final int MODE_AUTO = 0;
+    private static final int MODE_CBR = 1;
+    private static final int MODE_VBR = 2;
+    private static final int DEFAULT_BITRATE_INDEX = 2;
+    private static final int DEFAULT_BITRATE_MODE = MODE_AUTO;
     private static final int NON_2K_NATIVE_RESOLUTION_INDEX = 3;
     private static final int TWO_K_NATIVE_RESOLUTION_INDEX = 2;
 
@@ -159,20 +164,18 @@ public class MainHook implements IXposedHookLoadPackage {
     }
 
     private String[] buildBitrateNumberArray() {
-        String[] result = new String[BITRATE_MBPS_OPTIONS.length + 1];
+        String[] result = new String[BITRATE_MBPS_OPTIONS.length];
         for (int i9 = 0; i9 < BITRATE_MBPS_OPTIONS.length; i9++) {
             result[i9] = String.valueOf(BITRATE_MBPS_OPTIONS[i9]);
         }
-        result[BITRATE_MBPS_OPTIONS.length] = "60";
         return result;
     }
 
     private String[] buildBitrateLabelArray() {
-        String[] result = new String[BITRATE_MBPS_OPTIONS.length + 1];
+        String[] result = new String[BITRATE_MBPS_OPTIONS.length];
         for (int i9 = 0; i9 < BITRATE_MBPS_OPTIONS.length; i9++) {
             result[i9] = BITRATE_MBPS_OPTIONS[i9] + " Mbps";
         }
-        result[BITRATE_MBPS_OPTIONS.length] = "60 Mbps";
         return result;
     }
 
@@ -182,8 +185,7 @@ public class MainHook implements IXposedHookLoadPackage {
             "750 MB",
             "900 MB",
             "1.1 GB",
-            "1.9 GB",
-            "2.4 GB"
+            "1.9 GB"
         };
     }
 
@@ -361,6 +363,14 @@ public class MainHook implements IXposedHookLoadPackage {
         return index;
     }
 
+    private int resolveBitrateMode(Context context) {
+        int mode = context == null ? DEFAULT_BITRATE_MODE : readIntSetting(context, BITRATE_MODE_KEY, DEFAULT_BITRATE_MODE);
+        if (mode < MODE_AUTO || mode > MODE_VBR) {
+            mode = DEFAULT_BITRATE_MODE;
+        }
+        return mode;
+    }
+
     private int readIntSetting(Context context, String key, int defaultValue) {
         try {
             return Settings.System.getInt(context.getContentResolver(), key, defaultValue);
@@ -477,12 +487,22 @@ public class MainHook implements IXposedHookLoadPackage {
         if ("recording_settings_custom_bit_rate_level".equals(key)) {
             return normalizeBitrateIndex(value);
         }
+        if (BITRATE_MODE_KEY.equals(key)) {
+            return normalizeBitrateMode(value);
+        }
         return value;
     }
 
     private int normalizeBitrateIndex(int value) {
         if (value < 0 || value >= BITRATE_MBPS_OPTIONS.length) {
             return DEFAULT_BITRATE_INDEX;
+        }
+        return value;
+    }
+
+    private int normalizeBitrateMode(int value) {
+        if (value < MODE_AUTO || value > MODE_VBR) {
+            return DEFAULT_BITRATE_MODE;
         }
         return value;
     }
@@ -592,7 +612,7 @@ public class MainHook implements IXposedHookLoadPackage {
         }
     }
 
-    private void applyVideoFormat(MediaFormat format, String codecName, boolean allowCbr, String source) {
+    private void applyVideoFormat(MediaFormat format, String codecName, boolean allowBitrateMode, String source) {
         try {
             String mime = getFormatString(format, "mime");
             if (mime == null || !mime.startsWith("video/")) {
@@ -603,14 +623,23 @@ public class MainHook implements IXposedHookLoadPackage {
             int bitrate = resolveBitrate(sAppContext);
             format.setInteger("bitrate", bitrate);
 
-            boolean cbr = false;
-            if (allowCbr && readIntSetting(sAppContext, "hookxitong_record_cbr", 1) == 1 && supportsBitrateMode(codecName, mime, MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)) {
-                format.setInteger("bitrate-mode", MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR);
-                cbr = true;
+            int mode = resolveBitrateMode(sAppContext);
+            String modeLabel = "AUTO";
+            boolean modeApplied = false;
+            if (allowBitrateMode) {
+                if (mode == MODE_CBR && supportsBitrateMode(codecName, mime, MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)) {
+                    format.setInteger("bitrate-mode", MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR);
+                    modeLabel = "CBR";
+                    modeApplied = true;
+                } else if (mode == MODE_VBR && supportsBitrateMode(codecName, mime, MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR)) {
+                    format.setInteger("bitrate-mode", MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR);
+                    modeLabel = "VBR";
+                    modeApplied = true;
+                }
             }
 
             String key = source + ":" + mime;
-            logOnce(key, source + " video bitrate " + before + " -> " + bitrate + (cbr ? " CBR" : ""));
+            logOnce(key, source + " video bitrate " + before + " -> " + bitrate + " mode=" + modeLabel + (modeApplied ? " applied" : " skipped"));
         } catch (Throwable t) {
             XposedBridge.log(TAG + " applyVideoFormat failed from " + source + ": " + t.getMessage());
         }

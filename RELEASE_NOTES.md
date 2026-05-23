@@ -1,3 +1,21 @@
+# v2.0
+
+English
+
+- Added a small config screen for bitrate and bitrate mode.
+- Added `Auto`, `CBR`, and `VBR` mode selection.
+- Changed the default preset to `24 Mbps + Auto`.
+- Removed the extra `60 Mbps` slot from the bitrate list.
+- Kept the native-resolution override and final bitrate rewrite.
+
+中文
+
+- 新增一个本机配置页，用于选择码率和编码模式。
+- 新增 `Auto / CBR / VBR` 模式选择。
+- 默认预设改为 `24 Mbps + Auto`。
+- 移除码率列表里多余的 `60 Mbps` 档位。
+- 保留原生分辨率覆盖和最终码率写入逻辑。
+
 # v1.0
 
 English
