@@ -3,6 +3,8 @@
 .tmp/
 build/
 app/build/
+android/
+release/
 
 local.properties
 *.log
