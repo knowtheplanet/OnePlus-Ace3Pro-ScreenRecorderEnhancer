@@ -1,42 +1,58 @@
 # OnePlus Ace 3 Pro Screen Recorder Enhancer
 
-English | [中文](#中文说明)
+English | [中文说明](#中文说明)
 
-An LSPosed module for enhancing the built-in ColorOS/OxygenOS screen recorder on the OnePlus Ace 3 Pro. Version `v2.0` adds a small on-device config screen for bitrate and bitrate mode, while keeping native-resolution recording support.
+An LSPosed module for enhancing the built-in ColorOS/OxygenOS screen recorder on the OnePlus Ace 3 Pro.
+
+This project is device and ROM specific. It has only been tested on OnePlus Ace 3 Pro with `com.oplus.screenrecorder`. The current release is focused on the official screen recorder update `16.5.10`.
 
 ## Features
 
-- Forces the built-in screen recorder to use the device native recording size when available.
-- Replaces the bitrate options with `16 / 20 / 24 / 30 / 50 Mbps`.
-- Adds a simple config screen to choose bitrate and mode.
+- Forces the built-in recorder to use the device native recording size when available.
+- Replaces bitrate choices with `16 / 20 / 24 / 30 / 50 Mbps`.
+- Adds a launcher/config screen for bitrate and bitrate mode.
 - Supports `Auto`, `CBR`, and `VBR` mode selection.
-- Rewrites the final video encoder bitrate before `MediaCodec.configure`.
+- Uses module preferences, Android/media marker files, and a read-only provider so `WRITE_SETTINGS` is not required.
+- Rewrites bitrate before recorder config creation and again before `MediaCodec.configure`.
+- Hooks the updated Oplus Screen Recorder `16.5.10` classes: `e4.f`, `e4.b`, `i4.o`, `i4.e`, `i4.l`, and `q4.c`.
+- Keeps legacy hook points for older `16.4.10` builds where possible.
+- Adds recorder and MediaCodec diagnostics for LSPosed log analysis.
 - Keeps LSPosed legacy Xposed API compatibility.
 
-## Target
+## Tested Target
 
-- Tested target package: `com.oplus.screenrecorder`
-- Tested device: OnePlus Ace 3 Pro / ColorOS-based system
+- Device: OnePlus Ace 3 Pro
+- Target package: `com.oplus.screenrecorder`
+- Tested screen recorder version: `16.5.10`
+- Previously adapted screen recorder version: `16.4.10`
 - Module package: `io.github.nanguage.audiocaptureunlock`
+- Tested LSPosed scope: `com.oplus.screenrecorder`
 
-This project is device and ROM specific. It was only confirmed to work on the OnePlus Ace 3 Pro under LSPosed.
+Other OnePlus/OPPO/realme devices may need extra adaptation because class names and recorder settings can differ between ROM builds.
 
 ## Install
 
-1. Install the APK from the GitHub Release.
+1. Install the APK from GitHub Releases.
 2. Enable the module in LSPosed.
 3. Scope it to `com.oplus.screenrecorder`.
-4. Open the enhancer app once and grant `WRITE_SETTINGS`.
-5. Pick bitrate and mode, then save.
-6. Force stop the screen recorder or reboot the phone.
-7. Open the system screen recorder settings and choose the desired resolution.
+4. Open the enhancer app from the launcher or LSPosed launch button.
+5. Pick bitrate and mode, then tap Save.
+6. Force stop the system screen recorder or reboot the phone.
+7. Open the system screen recorder panel and start recording.
+
+Use the versioned APK for manual testing:
+
+```text
+OnePlus-Ace3Pro-ScreenRecorderEnhancer-v2.0.12.apk
+```
 
 ## Notes
 
+- Fresh install default: `24 Mbps + Auto`.
 - `30 Mbps` and `50 Mbps` can create very large files.
-- HEVC/H.265 output is recommended when the system recorder supports it.
-- This module only changes the system recorder behavior. It does not bypass app account systems or anti-abuse checks.
-- Default preset after a fresh install is `24 Mbps + Auto`.
+- HEVC/H.265 is recommended when the system recorder supports it.
+- `CBR` and `VBR` are requested through `MediaFormat`; final behavior still depends on the device encoder.
+- This module only changes the built-in recorder video parameters. It does not bypass app account systems, app risk control, or anti-abuse checks.
 
 ## Build
 
@@ -44,7 +60,7 @@ This project is device and ROM specific. It was only confirmed to work on the On
 .\gradlew.bat :app:assembleRelease
 ```
 
-The release APK will be generated under:
+The debug-key-signed release build is generated at:
 
 ```text
 app/build/outputs/apk/release/app-release.apk
@@ -52,38 +68,54 @@ app/build/outputs/apk/release/app-release.apk
 
 ## 中文说明
 
-这是一个用于增强一加 Ace 3 Pro / ColorOS 系统自带录屏的 LSPosed 模块。`v2.0` 增加了一个本机配置页，用来选择码率和编码模式，默认预设为 `24 Mbps + Auto`。
+这是一个用于增强一加 Ace 3 Pro 系统自带录屏的 LSPosed 模块。
+
+这个项目强依赖具体机型和 ROM，目前只在一加 Ace 3 Pro 的 `com.oplus.screenrecorder` 上测试。当前版本重点适配官方系统录屏更新后的 `16.5.10`。
 
 ## 功能
 
-- 强制系统录屏优先使用设备原生录制尺寸。
-- 将码率档位调整为 `16 / 20 / 24 / 30 / 50 Mbps`。
-- 增加一个本机配置页，用来选择码率和编码模式。
-- 支持 `Auto / CBR / VBR` 三种编码模式。
-- 在 `MediaCodec.configure` 前再次写入最终视频码率，尽量确保参数生效。
+- 强制系统自带录屏优先使用设备原生录制分辨率。
+- 将码率档位替换为 `16 / 20 / 24 / 30 / 50 Mbps`。
+- 增加一个可打开的配置界面，用于选择码率和编码模式。
+- 支持 `Auto / CBR / VBR` 三种模式。
+- 使用模块本地配置、`Android/media` 标记文件和只读 Provider，让 hook 读取设置，不再需要 `WRITE_SETTINGS` 权限。
+- 在录屏配置对象创建前写入码率，并在 `MediaCodec.configure` 前再次写入最终码率。
+- 适配新版系统录屏 `16.5.10` 的混淆类：`e4.f`、`e4.b`、`i4.o`、`i4.e`、`i4.l`、`q4.c`。
+- 尽量保留旧版 `16.4.10` 的 hook 点兼容。
+- 增加录屏器和 MediaCodec 诊断日志，方便通过 LSPosed 日志定位问题。
 - 保持 LSPosed Legacy Xposed API 兼容。
 
-## 适用范围
+## 已测试范围
 
+- 设备：一加 Ace 3 Pro
 - 目标包名：`com.oplus.screenrecorder`
-- 已测试设备：一加 Ace 3 Pro / ColorOS 系统
+- 已测试系统录屏版本：`16.5.10`
+- 曾适配系统录屏版本：`16.4.10`
 - 模块包名：`io.github.nanguage.audiocaptureunlock`
+- 已测试 LSPosed 作用域：`com.oplus.screenrecorder`
 
-这是一个针对具体设备和 ROM 的模块，仅在一加 Ace 3 Pro 上确认过 LSP 测试成功，其他机型和系统版本可能需要额外适配。
+其他一加、OPPO、realme 机型可能需要额外适配，因为不同 ROM 版本里的录屏类名和设置项可能不一样。
 
 ## 安装使用
 
-1. 从 GitHub Release 下载并安装 APK。
+1. 从 GitHub Releases 下载并安装 APK。
 2. 在 LSPosed 中启用模块。
-3. 作用域勾选 `com.oplus.screenrecorder`。
-4. 打开增强器本体，授予 `WRITE_SETTINGS` 权限。
-5. 选择码率和模式后保存。
-6. 强行停止系统录屏或重启手机。
-7. 打开系统录屏设置，选择需要的分辨率。
+3. 作用域选择 `com.oplus.screenrecorder`。
+4. 从桌面图标或 LSPosed 启动按钮打开增强器。
+5. 选择码率和模式，然后点击 Save。
+6. 强行停止系统录屏，或重启手机。
+7. 打开系统录屏面板并开始录制。
+
+手动测试建议使用带版本号的 APK：
+
+```text
+OnePlus-Ace3Pro-ScreenRecorderEnhancer-v2.0.12.apk
+```
 
 ## 注意
 
+- 新安装默认值是 `24 Mbps + Auto`。
 - `30 Mbps` 和 `50 Mbps` 会明显增大文件体积。
 - 如果系统录屏支持 HEVC/H.265，建议优先使用。
-- 本模块只调整系统录屏参数，不处理账号、风控或应用检测问题。
-- 新安装后的默认值是 `24 Mbps + Auto`。
+- `CBR / VBR` 会写入 `MediaFormat`，但最终编码行为仍取决于设备编码器。
+- 本模块只修改系统自带录屏的视频参数，不处理账号风控、应用检测或反滥用问题。

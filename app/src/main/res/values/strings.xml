@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">OnePlus Ace 3 Pro Screen Recorder Enhancer</string>
-    <string name="xposeddesc">ColorOS screen recorder resolution, bitrate, and bitrate mode helper for OnePlus Ace 3 Pro.</string>
+    <string name="xposeddesc">ColorOS screen recorder helper with Android/media marker-backed bitrate config for OnePlus Ace 3 Pro.</string>
 </resources>
