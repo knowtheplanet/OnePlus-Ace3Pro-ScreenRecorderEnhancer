@@ -4,7 +4,7 @@ English | [中文说明](#中文说明)
 
 An LSPosed module for enhancing the built-in ColorOS/OxygenOS screen recorder on the OnePlus Ace 3 Pro.
 
-This project is device and ROM specific. It has only been tested on OnePlus Ace 3 Pro with `com.oplus.screenrecorder`. The current release is focused on the official screen recorder update `16.5.10`.
+This project is device and ROM specific. It has only been tested on OnePlus Ace 3 Pro with `com.oplus.screenrecorder`. The current release is focused on the official screen recorder update `16.5.12`.
 
 ## Features
 
@@ -14,8 +14,8 @@ This project is device and ROM specific. It has only been tested on OnePlus Ace 
 - Supports `Auto`, `CBR`, and `VBR` mode selection.
 - Uses module preferences, Android/media marker files, and a read-only provider so `WRITE_SETTINGS` is not required.
 - Rewrites bitrate before recorder config creation and again before `MediaCodec.configure`.
-- Hooks the updated Oplus Screen Recorder `16.5.10` classes: `e4.f`, `e4.b`, `i4.o`, `i4.e`, `i4.l`, and `q4.c`.
-- Keeps legacy hook points for older `16.4.10` builds where possible.
+- Hooks the updated Oplus Screen Recorder `16.5.12` classes: `e4.f`, `e4.b`, `i4.o`, `i4.e`, `i4.l`, and `q4.c`.
+- Removes obsolete `16.4.x` hook branches to avoid stale diagnostics after system recorder updates.
 - Adds recorder and MediaCodec diagnostics for LSPosed log analysis.
 - Keeps LSPosed legacy Xposed API compatibility.
 
@@ -23,8 +23,8 @@ This project is device and ROM specific. It has only been tested on OnePlus Ace 
 
 - Device: OnePlus Ace 3 Pro
 - Target package: `com.oplus.screenrecorder`
-- Tested screen recorder version: `16.5.10`
-- Previously adapted screen recorder version: `16.4.10`
+- Tested screen recorder version: `16.5.12`
+- Previously adapted screen recorder versions: `16.5.10`, `16.4.10`
 - Module package: `io.github.nanguage.audiocaptureunlock`
 - Tested LSPosed scope: `com.oplus.screenrecorder`
 
@@ -43,7 +43,7 @@ Other OnePlus/OPPO/realme devices may need extra adaptation because class names 
 Use the versioned APK for manual testing:
 
 ```text
-OnePlus-Ace3Pro-ScreenRecorderEnhancer-v2.0.12.apk
+OnePlus-Ace3Pro-ScreenRecorderEnhancer-v2.0.13.apk
 ```
 
 ## Notes
@@ -70,7 +70,7 @@ app/build/outputs/apk/release/app-release.apk
 
 这是一个用于增强一加 Ace 3 Pro 系统自带录屏的 LSPosed 模块。
 
-这个项目强依赖具体机型和 ROM，目前只在一加 Ace 3 Pro 的 `com.oplus.screenrecorder` 上测试。当前版本重点适配官方系统录屏更新后的 `16.5.10`。
+这个项目强依赖具体机型和 ROM，目前只在一加 Ace 3 Pro 的 `com.oplus.screenrecorder` 上测试。当前版本重点适配官方系统录屏更新后的 `16.5.12`。
 
 ## 功能
 
@@ -80,8 +80,8 @@ app/build/outputs/apk/release/app-release.apk
 - 支持 `Auto / CBR / VBR` 三种模式。
 - 使用模块本地配置、`Android/media` 标记文件和只读 Provider，让 hook 读取设置，不再需要 `WRITE_SETTINGS` 权限。
 - 在录屏配置对象创建前写入码率，并在 `MediaCodec.configure` 前再次写入最终码率。
-- 适配新版系统录屏 `16.5.10` 的混淆类：`e4.f`、`e4.b`、`i4.o`、`i4.e`、`i4.l`、`q4.c`。
-- 尽量保留旧版 `16.4.10` 的 hook 点兼容。
+- 适配新版系统录屏 `16.5.12` 的混淆类：`e4.f`、`e4.b`、`i4.o`、`i4.e`、`i4.l`、`q4.c`。
+- 移除过时的 `16.4.x` hook 分支，避免系统录屏更新后日志仍落到旧诊断路径。
 - 增加录屏器和 MediaCodec 诊断日志，方便通过 LSPosed 日志定位问题。
 - 保持 LSPosed Legacy Xposed API 兼容。
 
@@ -89,8 +89,8 @@ app/build/outputs/apk/release/app-release.apk
 
 - 设备：一加 Ace 3 Pro
 - 目标包名：`com.oplus.screenrecorder`
-- 已测试系统录屏版本：`16.5.10`
-- 曾适配系统录屏版本：`16.4.10`
+- 已测试系统录屏版本：`16.5.12`
+- 曾适配系统录屏版本：`16.5.10`、`16.4.10`
 - 模块包名：`io.github.nanguage.audiocaptureunlock`
 - 已测试 LSPosed 作用域：`com.oplus.screenrecorder`
 
@@ -109,7 +109,7 @@ app/build/outputs/apk/release/app-release.apk
 手动测试建议使用带版本号的 APK：
 
 ```text
-OnePlus-Ace3Pro-ScreenRecorderEnhancer-v2.0.12.apk
+OnePlus-Ace3Pro-ScreenRecorderEnhancer-v2.0.13.apk
 ```
 
 ## 注意

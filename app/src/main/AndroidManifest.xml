@@ -27,7 +27,7 @@
 
         <meta-data
             android:name="xposeddescription"
-            android:value="ColorOS screen recorder helper for OnePlus Ace 3 Pro. Launch opens local bitrate/mode config; no WRITE_SETTINGS needed." />
+            android:value="ColorOS screen recorder helper for OnePlus Ace 3 Pro, updated for Oplus Screen Recorder 16.5.12." />
 
         <meta-data
             android:name="xposedminversion"

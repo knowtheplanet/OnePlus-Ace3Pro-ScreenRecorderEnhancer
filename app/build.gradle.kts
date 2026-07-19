@@ -10,8 +10,8 @@ android {
         applicationId = "io.github.nanguage.audiocaptureunlock"
         minSdk = 29
         targetSdk = 34
-        versionCode = 14
-        versionName = "2.0.12"
+        versionCode = 15
+        versionName = "2.0.13"
     }
 
     buildTypes {

@@ -1,3 +1,23 @@
+# v2.0.13
+
+English
+
+- Added support for the official Oplus Screen Recorder `16.5.12` update on OnePlus Ace 3 Pro.
+- Updated the active hook points to the current obfuscated recorder path: `e4.f`, `e4.b`, `i4.o`, `i4.e`, `i4.l`, and `q4.c`.
+- Updated shifted `16.5.12` field names, including `i4.o.f9486i`, `e4.f.f8706q`, `e4.f.f8702m`, and `e4.f.f8703n`.
+- Removed obsolete `16.4.x` hook registrations (`q3.*`, `u3.*`, and old `c4.*` branches) to keep runtime logs clean and avoid stale diagnostics.
+- Replaced the old mixed-class 2K detection fallback with real display metrics, so resolution index selection no longer depends on removed `q4.u.r` / `c4.u.r` helpers.
+- Updates the in-app version text to `v2.0.13`.
+
+中文
+
+- 适配一加 Ace 3 Pro 官方系统录屏 `16.5.12` 更新。
+- 将当前 hook 点收敛到新版混淆录屏路径：`e4.f`、`e4.b`、`i4.o`、`i4.e`、`i4.l`、`q4.c`。
+- 更新 `16.5.12` 漂移后的字段名，包括 `i4.o.f9486i`、`e4.f.f8706q`、`e4.f.f8702m`、`e4.f.f8703n`。
+- 删除过时的 `16.4.x` hook 注册（`q3.*`、`u3.*` 和旧 `c4.*` 分支），避免日志继续落到旧诊断路径。
+- 用真实屏幕尺寸替代旧混淆类 2K 检测回退，不再依赖已移除的 `q4.u.r` / `c4.u.r`。
+- 更新 App 内显示版本为 `v2.0.13`。
+
 # v2.0.12
 
 English

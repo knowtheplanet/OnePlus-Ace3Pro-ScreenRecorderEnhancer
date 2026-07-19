@@ -132,7 +132,7 @@ public class MainHook implements IXposedHookLoadPackage {
             try {
                 Context appContext = context.getApplicationContext() != null ? context.getApplicationContext() : context;
                 sAppContext = appContext;
-                sIsTwoKScreen = Boolean.valueOf(isTwoKScreen(cl, appContext));
+                sIsTwoKScreen = Boolean.valueOf(isTwoKScreen(appContext));
 
                 final int bitRateArrayId = context.getResources().getIdentifier("video_bit_rate_array_num", "array", TARGET_PACKAGE);
                 final int bitRateTextArrayId = context.getResources().getIdentifier("video_bit_rate_array", "array", TARGET_PACKAGE);
@@ -229,7 +229,6 @@ public class MainHook implements IXposedHookLoadPackage {
 
     private void hookResolutionSupportGate(ClassLoader cl) {
         hookResolutionSupportGate(cl, "q4.c");
-        hookResolutionSupportGate(cl, "c4.c");
     }
 
     private void hookResolutionSupportGate(ClassLoader cl, String className) {
@@ -286,13 +285,10 @@ public class MainHook implements IXposedHookLoadPackage {
     private void hookAvComponentResolution(ClassLoader cl) {
         hookStaticContextTuple(cl, "e4.b", "b", "t7.n");
         hookStaticContextTuple(cl, "e4.b", "d", "t7.n");
-        hookStaticContextTuple(cl, "q3.b", "b", "d7.n");
-        hookStaticContextTuple(cl, "q3.b", "d", "d7.n");
     }
 
     private void hookRecorderSelection(ClassLoader cl) {
-        hookRecorderSelection(cl, "e4.f", "F", "r4.a", "f8688h");
-        hookRecorderSelection(cl, "q3.e", "B", "d4.a", "f10726f");
+        hookRecorderSelection(cl, "e4.f", "F", "r4.a", "f8706q");
     }
 
     private void hookRecorderSelection(ClassLoader cl, String className, String methodName, String dataClassName, String recorderField) {
@@ -322,8 +318,7 @@ public class MainHook implements IXposedHookLoadPackage {
     }
 
     private void hookRecorderStartEntryPoints(ClassLoader cl) {
-        hookRecorderStartEntryPoints(cl, "e4.f", "P", "r4.a", "E", "f8688h", "f8689i", "f8692l", "f8697q", "f8693m", "f8694n");
-        hookRecorderStartEntryPoints(cl, "q3.e", "K", "d4.a", "A", "f10726f", "f10727g", "f10730j", "f10734n", "f10731k", "f10732l");
+        hookRecorderStartEntryPoints(cl, "e4.f", "P", "r4.a", "E", "f8706q", "f8697h", "f8701l", "f8706q", "f8702m", "f8703n");
     }
 
     private void hookRecorderStartEntryPoints(
@@ -383,8 +378,6 @@ public class MainHook implements IXposedHookLoadPackage {
     private void hookRecorderConstructors(ClassLoader cl) {
         hookRecorderConstructor(cl, "i4.e");
         hookRecorderConstructor(cl, "i4.l");
-        hookRecorderConstructor(cl, "u3.e");
-        hookRecorderConstructor(cl, "u3.l");
     }
 
     private void hookRecorderConstructor(ClassLoader cl, String className) {
@@ -415,10 +408,6 @@ public class MainHook implements IXposedHookLoadPackage {
         hookNoArgLifecycle(cl, "i4.l", "v", "i4.FixedVideoRecorder.initMediaCodec");
         hookNoArgLifecycle(cl, "i4.e", "D", "i4.DynamicVideoRecorder.start");
         hookNoArgLifecycle(cl, "i4.l", "B", "i4.FixedVideoRecorder.start");
-        hookNoArgLifecycle(cl, "u3.e", "w", "u3.DynamicVideoRecorder.initMediaCodec");
-        hookNoArgLifecycle(cl, "u3.l", "v", "u3.FixedVideoRecorder.initMediaCodec");
-        hookNoArgLifecycle(cl, "u3.e", "D", "u3.DynamicVideoRecorder.start");
-        hookNoArgLifecycle(cl, "u3.l", "B", "u3.FixedVideoRecorder.start");
     }
 
     private void hookStaticContextTuple(ClassLoader cl, String className, String methodName, String tupleClassName) {
@@ -449,7 +438,7 @@ public class MainHook implements IXposedHookLoadPackage {
             return null;
         }
         try {
-            Object context = readFirstNonNullField(instance, "f7983a", "f8156a");
+            Object context = readFirstNonNullField(instance, "f7992a");
             return context instanceof Context ? (Context) context : null;
         } catch (Throwable t) {
             XposedBridge.log(TAG + " cannot read l0 context: " + t.getMessage());
@@ -462,7 +451,7 @@ public class MainHook implements IXposedHookLoadPackage {
             return null;
         }
         try {
-            Object context = readFirstNonNullField(instance, "f8685e", "f10723c");
+            Object context = readFirstNonNullField(instance, "f8694e", "f8685e", "f10723c");
             return context instanceof Context ? (Context) context : null;
         } catch (Throwable t) {
             XposedBridge.log(TAG + " cannot read recorder context: " + t.getMessage());
@@ -897,31 +886,15 @@ public class MainHook implements IXposedHookLoadPackage {
         return Boolean.TRUE.equals(sIsTwoKScreen) ? TWO_K_NATIVE_RESOLUTION_INDEX : NON_2K_NATIVE_RESOLUTION_INDEX;
     }
 
-    private boolean isTwoKScreen(ClassLoader cl, Context context) {
-        String[] classNames = {"q4.u", "c4.u"};
-        for (String className : classNames) {
-            try {
-                Object result = XposedHelpers.callStaticMethod(
-                    XposedHelpers.findClass(className, cl),
-                    "r",
-                    context
-                );
-                if (result instanceof Boolean) {
-                    boolean isTwoK = (Boolean) result;
-                    XposedBridge.log(TAG + " detect 2K setting mode via " + className + ".r -> " + isTwoK);
-                    return isTwoK;
-                }
-            } catch (Throwable t) {
-                XposedBridge.log(TAG + " skip " + className + ".r 2K detection: " + t.getMessage());
-            }
-        }
-        XposedBridge.log(TAG + " cannot detect 2K setting mode, fallback false");
-        return false;
+    private boolean isTwoKScreen(Context context) {
+        int[] size = resolveRecordSize(context);
+        boolean isTwoK = Math.min(size[0], size[1]) >= 1440;
+        XposedBridge.log(TAG + " detect 2K setting mode via real metrics " + size[0] + "x" + size[1] + " -> " + isTwoK);
+        return isTwoK;
     }
 
     private void hookVideoConfig(ClassLoader cl) {
         hookVideoConfig(cl, "e4.f", "r");
-        hookVideoConfig(cl, "q3.e", "o");
     }
 
     private void hookVideoConfig(ClassLoader cl, String className, String methodName) {
@@ -956,8 +929,7 @@ public class MainHook implements IXposedHookLoadPackage {
     }
 
     private void hookFinalVideoFormat(ClassLoader cl) {
-        hookFinalVideoFormat(cl, "i4.o", "f9477i");
-        hookFinalVideoFormat(cl, "u3.o", "f11352i");
+        hookFinalVideoFormat(cl, "i4.o", "f9486i");
     }
 
     private void hookFinalVideoFormat(ClassLoader cl, String className, String codecFieldName) {
@@ -1307,12 +1279,9 @@ public class MainHook implements IXposedHookLoadPackage {
         }
         Object config = readFirstNonNullField(
             instance,
-            "f9392b",
-            "f9446c",
-            "f11267b",
-            "f11321c",
-            "f8697q",
-            "f10734n"
+            "f9401b",
+            "f9455c",
+            "f8706q"
         );
         if (config != null) {
             return String.valueOf(config);

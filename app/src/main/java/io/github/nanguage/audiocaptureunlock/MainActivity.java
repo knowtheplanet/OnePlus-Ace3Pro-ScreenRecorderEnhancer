@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
         root.addView(title);
 
         TextView intro = new TextView(this);
-        intro.setText("v2.0.12 LSPosed config. Supports Oplus Screen Recorder 16.5.10 hook points, with local prefs, Android/media markers, provider config, and recorder diagnostics.");
+        intro.setText("v2.0.13 LSPosed config. Supports Oplus Screen Recorder 16.5.12 hook points, with local prefs, Android/media markers, provider config, and recorder diagnostics.");
         intro.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
         root.addView(intro);
 
