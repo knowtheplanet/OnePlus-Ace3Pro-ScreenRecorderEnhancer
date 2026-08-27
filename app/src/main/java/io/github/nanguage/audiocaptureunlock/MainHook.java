@@ -283,42 +283,40 @@ public class MainHook implements IXposedHookLoadPackage {
     }
 
     private void hookAvComponentResolution(ClassLoader cl) {
-        hookStaticContextTuple(cl, "e4.b", "b", "t7.n");
-        hookStaticContextTuple(cl, "e4.b", "d", "t7.n");
+        hookStaticContextTuple(cl, "e4.b", "b", "u7.n");
+        hookStaticContextTuple(cl, "e4.b", "d", "u7.n");
     }
 
     private void hookRecorderSelection(ClassLoader cl) {
-        hookRecorderSelection(cl, "e4.f", "F", "r4.a", "f8706q");
+        hookRecorderSelection(cl, "e4.h", "L", "f8715r");
     }
 
-    private void hookRecorderSelection(ClassLoader cl, String className, String methodName, String dataClassName, String recorderField) {
+    private void hookRecorderSelection(ClassLoader cl, String className, String methodName, String recorderField) {
         try {
-            Class<?> recorderDataClass = XposedHelpers.findClass(dataClassName, cl);
             XposedHelpers.findAndHookMethod(
                 className,
                 cl,
                 methodName,
-                recorderDataClass,
                 new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
-                        XposedBridge.log(TAG + " diag " + className + "." + methodName + " recorder selection enter this=" + describeObject(param.thisObject) + " arg=" + describeObject(param.args[0]));
+                        XposedBridge.log(TAG + " diag " + className + "." + methodName + " initVideoRecorder enter this=" + describeObject(param.thisObject));
                     }
 
                     @Override
                     protected void afterHookedMethod(MethodHookParam param) {
-                        XposedBridge.log(TAG + " diag " + className + "." + methodName + " recorder selection exit recorder=" + describeObject(readField(param.thisObject, recorderField)));
+                        XposedBridge.log(TAG + " diag " + className + "." + methodName + " initVideoRecorder exit config=" + String.valueOf(readField(param.thisObject, recorderField)) + " result=" + String.valueOf(param.getResult()));
                     }
                 }
             );
-            XposedBridge.log(TAG + " hooked " + className + "." + methodName + " recorder selection");
+            XposedBridge.log(TAG + " hooked " + className + "." + methodName + " initVideoRecorder");
         } catch (Throwable t) {
-            XposedBridge.log(TAG + " skip " + className + "." + methodName + " recorder selection: " + t.getMessage());
+            XposedBridge.log(TAG + " skip " + className + "." + methodName + " initVideoRecorder: " + t.getMessage());
         }
     }
 
     private void hookRecorderStartEntryPoints(ClassLoader cl) {
-        hookRecorderStartEntryPoints(cl, "e4.f", "P", "r4.a", "E", "f8706q", "f8697h", "f8701l", "f8706q", "f8702m", "f8703n");
+        hookRecorderStartEntryPoints(cl, "e4.h", "c0", "r4.a", "L", "f8715r", "f8706i", "f8710m", "f8715r", "f8711n", "f8712o");
     }
 
     private void hookRecorderStartEntryPoints(
@@ -451,7 +449,7 @@ public class MainHook implements IXposedHookLoadPackage {
             return null;
         }
         try {
-            Object context = readFirstNonNullField(instance, "f8694e", "f8685e", "f10723c");
+            Object context = readFirstNonNullField(instance, "f8703f", "f8694e", "f8685e", "f10723c");
             return context instanceof Context ? (Context) context : null;
         } catch (Throwable t) {
             XposedBridge.log(TAG + " cannot read recorder context: " + t.getMessage());
@@ -485,7 +483,7 @@ public class MainHook implements IXposedHookLoadPackage {
                 return returnType.getName();
             }
         }
-        return "t7.n";
+        return "u7.n";
     }
 
     private int[] resolveRecordSize(Context context) {
@@ -894,7 +892,7 @@ public class MainHook implements IXposedHookLoadPackage {
     }
 
     private void hookVideoConfig(ClassLoader cl) {
-        hookVideoConfig(cl, "e4.f", "r");
+        hookVideoConfig(cl, "e4.h", "w");
     }
 
     private void hookVideoConfig(ClassLoader cl, String className, String methodName) {
@@ -929,7 +927,7 @@ public class MainHook implements IXposedHookLoadPackage {
     }
 
     private void hookFinalVideoFormat(ClassLoader cl) {
-        hookFinalVideoFormat(cl, "i4.o", "f9486i");
+        hookFinalVideoFormat(cl, "i4.o", "f9573i");
     }
 
     private void hookFinalVideoFormat(ClassLoader cl, String className, String codecFieldName) {
@@ -1279,9 +1277,9 @@ public class MainHook implements IXposedHookLoadPackage {
         }
         Object config = readFirstNonNullField(
             instance,
-            "f9401b",
-            "f9455c",
-            "f8706q"
+            "f9488b",
+            "f9542c",
+            "f8715r"
         );
         if (config != null) {
             return String.valueOf(config);

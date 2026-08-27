@@ -1,3 +1,21 @@
+# v2.0.14
+
+## English
+
+- Added support for Oplus Screen Recorder `16.7.2` on OnePlus Ace 3 Pro.
+- Replaced the obsolete `16.5.x` MultiRecorder hook `e4.f` with the current `e4.h` chain.
+- Updated the video builder from `e4.f.r` to `e4.h.w`, start/init entries to `c0` and `L`, and the final codec/config field names to their `16.7.2` equivalents.
+- Updated the resolution/bitrate tuple type from `t7.n` to `u7.n`.
+- Preserves native-resolution selection, `16 / 20 / 24 / 30 / 50 Mbps`, Auto/CBR/VBR requests, and MediaCodec diagnostics.
+
+## 中文
+
+- 适配一加 Ace 3 Pro 的 Oplus 系统录屏 `16.7.2`。
+- 将已失效的 `16.5.x` MultiRecorder hook `e4.f` 替换为当前的 `e4.h` 调用链。
+- 视频配置构建点从 `e4.f.r` 更新到 `e4.h.w`，启动/初始化点更新为 `c0` 与 `L`，最终编码器和配置字段同步到 `16.7.2`。
+- 分辨率/码率三元组类型从 `t7.n` 更新为 `u7.n`。
+- 保留原生分辨率、`16 / 20 / 24 / 30 / 50 Mbps`、Auto/CBR/VBR 请求和 MediaCodec 诊断。
+
 # v2.0.13
 
 English
